@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProdMastery – Product Management Learning Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #11111a;
+  --bg3: #1a1a2e;
+  --accent: #f0a500;
+  --accent2: #e05c5c;
+  --accent3: #4ecdc4;
+  --text: #f0ede8;
+  --text2: #a09d98;
+  --border: #2a2a3e;
+  --card: #13131f;
+  --success: #2ecc71;
+  --error: #e74c3c;
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.5; } }
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes shimmer { 0% { background-position:-200% 0; } 100% { background-position:200% 0; } }
+@keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+
+.fade-up { animation: fadeUp .5s ease both; }
+.fade-up-1 { animation-delay:.1s; }
+.fade-up-2 { animation-delay:.2s; }
+.fade-up-3 { animation-delay:.3s; }
+
+/* UTILITY */
+.hidden { display: none !important; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 28px; border-radius: 8px; border: none; cursor: pointer;
+  font-family: var(--font-body); font-size: 15px; font-weight: 600;
+  transition: all .2s;
+}
+.btn-primary {
+  background: var(--accent); color: #0a0a0f;
+}
+.btn-primary:hover { background: #d4940a; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(240,165,0,.3); }
+.btn-outline {
+  background: transparent; color: var(--text); border: 1.5px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: var(--error); color: #fff; }
+.btn-danger:hover { opacity: .85; }
+.btn-sm { padding: 8px 18px; font-size: 13px; }
+.tag {
+  display: inline-block; padding: 4px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; font-family: var(--font-mono);
+  background: rgba(240,165,0,.12); color: var(--accent); border: 1px solid rgba(240,165,0,.25);
+}
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 28px; transition: border-color .2s, transform .2s;
+}
+.card:hover { border-color: rgba(240,165,0,.3); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ======== PAGES ======== */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ======== NAVBAR ======== */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(10,10,15,.92); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px; height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: var(--font-display); font-size: 22px; color: var(--accent);
+  cursor: pointer; letter-spacing: -.5px;
+}
+.nav-logo span { color: var(--text); }
+.nav-links { display: flex; gap: 8px; align-items: center; }
+.nav-link {
+  background: none; border: none; color: var(--text2); font-family: var(--font-body);
+  font-size: 14px; font-weight: 500; padding: 8px 16px; border-radius: 6px;
+  cursor: pointer; transition: all .2s;
+}
+.nav-link:hover, .nav-link.active { color: var(--accent); background: rgba(240,165,0,.08); }
+#userMenu { display: flex; align-items: center; gap: 12px; }
+#userAvatar {
+  width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+  color: #fff; cursor: pointer;
+}
+
+/* ======== HERO / LANDING ======== */
+#heroPage { padding-top: 64px; }
+.hero-section {
+  min-height: calc(100vh - 64px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 60px 20px;
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(240,165,0,.08) 0%, transparent 70%),
+              radial-gradient(ellipse 60% 40% at 80% 80%, rgba(78,205,196,.06) 0%, transparent 60%);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px; opacity: .3;
+}
+.hero-content { position: relative; z-index: 1; max-width: 800px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px;
+  border: 1px solid rgba(240,165,0,.3); border-radius: 30px; margin-bottom: 28px;
+  font-size: 13px; color: var(--accent); background: rgba(240,165,0,.06);
+  animation: float 3s ease-in-out infinite;
+}
+.hero-badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+h1.hero-title {
+  font-family: var(--font-display); font-size: clamp(42px, 7vw, 80px);
+  line-height: 1.05; letter-spacing: -2px; color: var(--text);
+  margin-bottom: 24px;
+}
+h1.hero-title em { font-style: normal; color: var(--accent); }
+.hero-sub {
+  font-size: 18px; color: var(--text2); line-height: 1.7;
+  max-width: 560px; margin: 0 auto 40px;
+}
+.hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.hero-stats {
+  margin-top: 80px; display: flex; gap: 48px; justify-content: center; flex-wrap: wrap;
+}
+.hero-stat h3 {
+  font-family: var(--font-display); font-size: 36px; color: var(--accent);
+}
+.hero-stat p { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+.features-section {
+  padding: 80px 40px; max-width: 1200px; margin: 0 auto;
+}
+.section-header { text-align: center; margin-bottom: 56px; }
+.section-header h2 {
+  font-family: var(--font-display); font-size: clamp(30px, 4vw, 48px);
+  margin-bottom: 12px; letter-spacing: -1px;
+}
+.section-header p { color: var(--text2); font-size: 17px; max-width: 500px; margin: 0 auto; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.feature-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 32px; transition: all .3s; position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+  transform: scaleX(0); transition: transform .3s; transform-origin: left;
+}
+.feature-card:hover::before { transform: scaleX(1); }
+.feature-card:hover { border-color: rgba(240,165,0,.3); transform: translateY(-4px); }
+.feature-icon { font-size: 36px; margin-bottom: 20px; }
+.feature-card h3 { font-family: var(--font-display); font-size: 22px; margin-bottom: 10px; }
+.feature-card p { color: var(--text2); line-height: 1.7; font-size: 15px; }
+
+.trending-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.trending-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  font-size: 14px;
+}
+.trending-list li:last-child {
+  border-bottom: none;
+}
+.trend-rank {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  background: rgba(240,165,0,.08);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.trend-title {
+  color: var(--text);
+}
+
+.categories-section {
+  padding: 80px 40px; background: var(--bg2);
+}
+.categories-section .inner { max-width: 1200px; margin: 0 auto; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 48px; }
+.cat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 28px; cursor: pointer; transition: all .25s; position: relative; overflow: hidden;
+}
+.cat-card::after {
+  content: '→'; position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
+  font-size: 18px; color: var(--accent); opacity: 0; transition: all .25s;
+}
+.cat-card:hover { border-color: var(--accent); transform: translateX(4px); }
+.cat-card:hover::after { opacity: 1; right: 20px; }
+.cat-icon { font-size: 32px; margin-bottom: 14px; }
+.cat-card h3 { font-weight: 600; margin-bottom: 6px; }
+.cat-card p { color: var(--text2); font-size: 14px; }
+.cat-badge { margin-top: 14px; }
+
+/* ======== AUTH PAGE ======== */
+#authPage {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 100px 20px 40px; position: relative;
+}
+#authPage::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 30% 50%, rgba(240,165,0,.06) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 40% at 70% 60%, rgba(224,92,92,.04) 0%, transparent 60%);
+}
+.auth-box {
+  width: 100%; max-width: 460px; position: relative; z-index: 1;
+}
+.auth-tabs {
+  display: flex; background: var(--bg2); border-radius: 12px 12px 0 0;
+  border: 1px solid var(--border); border-bottom: none;
+}
+.auth-tab {
+  flex: 1; padding: 16px; text-align: center; cursor: pointer;
+  font-weight: 600; color: var(--text2); transition: all .2s;
+  border-radius: 10px 10px 0 0; font-size: 15px;
+}
+.auth-tab.active { background: var(--card); color: var(--accent); }
+.auth-form-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 0 0 16px 16px; padding: 36px;
+}
+.auth-title { font-family: var(--font-display); font-size: 26px; margin-bottom: 8px; }
+.auth-sub { color: var(--text2); font-size: 14px; margin-bottom: 28px; }
+.form-group { margin-bottom: 20px; }
+.form-label {
+  display: block; font-size: 13px; font-weight: 600; color: var(--text2);
+  margin-bottom: 8px; text-transform: uppercase; letter-spacing: .5px;
+}
+.form-input {
+  width: 100%; padding: 13px 16px; background: var(--bg2);
+  border: 1.5px solid var(--border); border-radius: 8px; color: var(--text);
+  font-family: var(--font-body); font-size: 15px; transition: border-color .2s;
+  outline: none;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text2); }
+.auth-divider {
+  text-align: center; color: var(--text2); font-size: 13px; margin: 20px 0;
+  position: relative;
+}
+.auth-divider::before {
+  content: ''; position: absolute; top: 50%; left: 0; right: 0;
+  height: 1px; background: var(--border);
+}
+.auth-divider span { background: var(--card); padding: 0 12px; position: relative; }
+.auth-error {
+  background: rgba(231,76,60,.12); border: 1px solid rgba(231,76,60,.3);
+  border-radius: 8px; padding: 12px 16px; font-size: 14px; color: #ff6b6b;
+  margin-bottom: 16px;
+}
+.auth-success {
+  background: rgba(46,204,113,.12); border: 1px solid rgba(46,204,113,.3);
+  border-radius: 8px; padding: 12px 16px; font-size: 14px; color: var(--success);
+  margin-bottom: 16px;
+}
+
+/* ======== DASHBOARD ======== */
+#dashPage { padding-top: 64px; min-height: 100vh; }
+.dash-layout { display: flex; min-height: calc(100vh - 64px); }
+.sidebar {
+  width: 240px; background: var(--bg2); border-right: 1px solid var(--border);
+  padding: 28px 16px; position: sticky; top: 64px; height: calc(100vh - 64px);
+  overflow-y: auto; flex-shrink: 0;
+}
+.sidebar-section { margin-bottom: 32px; }
+.sidebar-label {
+  font-size: 11px; font-weight: 700; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 1px; padding: 0 12px; margin-bottom: 8px;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 8px; cursor: pointer; transition: all .2s;
+  font-size: 14px; font-weight: 500; color: var(--text2); border: none;
+  background: none; width: 100%; text-align: left;
+}
+.sidebar-item:hover { background: rgba(255,255,255,.05); color: var(--text); }
+.sidebar-item.active { background: rgba(240,165,0,.1); color: var(--accent); }
+.sidebar-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.dash-main { flex: 1; padding: 36px; overflow-y: auto; }
+
+/* DASH PANELS */
+.dash-panel { display: none; }
+.dash-panel.active { display: block; animation: fadeUp .4s ease both; }
+.panel-header { margin-bottom: 32px; }
+.panel-header h2 { font-family: var(--font-display); font-size: 30px; margin-bottom: 6px; }
+.panel-header p { color: var(--text2); font-size: 15px; }
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 24px; position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+}
+.stat-num {
+  font-family: var(--font-display); font-size: 36px; color: var(--accent);
+  font-weight: 900; line-height: 1;
+}
+.stat-label { color: var(--text2); font-size: 13px; margin-top: 6px; }
+.stat-change {
+  position: absolute; top: 20px; right: 20px;
+  font-size: 12px; color: var(--success); font-weight: 600;
+}
+
+/* TOPICS */
+.topic-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; }
+.topic-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 32px; cursor: pointer; transition: all .25s;
+}
+.topic-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+.topic-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.topic-num {
+  font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+  background: rgba(240,165,0,.1); padding: 4px 10px; border-radius: 6px;
+}
+.topic-icon { font-size: 40px; }
+.topic-card h3 { font-family: var(--font-display); font-size: 20px; margin-bottom: 10px; }
+.topic-card p { color: var(--text2); font-size: 14px; line-height: 1.7; }
+.topic-card-footer { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.topic-tag { font-size: 12px; color: var(--accent3); font-family: var(--font-mono); }
+.progress-bar-wrap { margin-top: 8px; }
+.progress-bar {
+  height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3));
+  border-radius: 2px; transition: width .6s ease;
+}
+
+/* ANALYTICS */
+.analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.chart-card h3 { font-size: 18px; color: var(--text); }
+.chart-container { position: relative; height: 300px; width: 100%; }
+.accuracy-badge { font-size: 48px; font-family: var(--font-display); color: var(--accent); text-align: center; margin: 20px 0; }
+.weak-topics-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.weak-topic-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(231,76,60,0.05); border: 1px solid rgba(231,76,60,0.2); border-radius: 8px; }
+.weak-topic-name { font-weight: 500; color: var(--text); }
+.weak-topic-score { color: var(--error); font-family: var(--font-mono); font-size: 14px; }
+
+/* QUIZ PAGE */
+#quizPage { padding-top: 64px; min-height: 100vh; }
+.quiz-container { max-width: 800px; margin: 0 auto; padding: 48px 20px; }
+.quiz-header { margin-bottom: 36px; }
+.quiz-progress-bar { height: 6px; background: var(--border); border-radius: 3px; margin-bottom: 24px; overflow: hidden; }
+.quiz-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); transition: width .4s; }
+.quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.quiz-counter { font-family: var(--font-mono); font-size: 13px; color: var(--text2); }
+.quiz-timer {
+  font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--accent);
+  background: rgba(240,165,0,.1); padding: 6px 14px; border-radius: 8px;
+}
+.quiz-timer.warning { color: var(--error); background: rgba(231,76,60,.1); animation: pulse 1s infinite; }
+.quiz-time-group { display: flex; align-items: center; gap: 12px; }
+.quiz-elapsed { font-family: var(--font-mono); font-size: 13px; color: var(--text2); }
+.quiz-category { font-size: 13px; color: var(--accent3); font-family: var(--font-mono); margin-bottom: 4px; }
+.quiz-question {
+  font-family: var(--font-display); font-size: clamp(20px, 3vw, 26px);
+  line-height: 1.4; margin-bottom: 32px; color: var(--text);
+}
+.quiz-options { display: flex; flex-direction: column; gap: 14px; }
+.quiz-option {
+  padding: 18px 24px; border: 2px solid var(--border); border-radius: 12px;
+  cursor: pointer; transition: all .2s; font-size: 16px; color: var(--text);
+  background: var(--card); display: flex; align-items: center; gap: 16px;
+  position: relative; overflow: hidden;
+}
+.quiz-option:hover:not(.answered) { border-color: var(--accent); background: rgba(240,165,0,.04); }
+.quiz-option.correct { border-color: var(--success); background: rgba(46,204,113,.08); color: var(--success); }
+.quiz-option.wrong { border-color: var(--error); background: rgba(231,76,60,.08); color: var(--error); }
+.quiz-option.missed { border-color: var(--success); background: rgba(46,204,113,.04); }
+.option-letter {
+  width: 32px; height: 32px; border-radius: 8px; background: var(--bg2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-weight: 700; font-size: 14px; flex-shrink: 0;
+  transition: all .2s;
+}
+.quiz-option.correct .option-letter { background: var(--success); color: #fff; }
+.quiz-option.wrong .option-letter { background: var(--error); color: #fff; }
+.option-feedback { margin-left: auto; font-size: 20px; }
+.quiz-explanation {
+  margin-top: 20px; padding: 16px 20px;
+  background: rgba(78,205,196,.08); border: 1px solid rgba(78,205,196,.2);
+  border-radius: 10px; font-size: 14px; line-height: 1.7; color: var(--text2);
+}
+.quiz-explanation strong { color: var(--accent3); }
+.quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; }
+
+/* SCORECARD */
+.scorecard {
+  max-width: 680px; margin: 0 auto; padding: 60px 20px;
+  text-align: center;
+}
+.score-circle {
+  width: 160px; height: 160px; border-radius: 50%;
+  background: conic-gradient(var(--accent) 0deg, var(--border) 0deg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin: 0 auto 32px; position: relative;
+}
+.score-circle::before {
+  content: ''; position: absolute; inset: 12px; border-radius: 50%;
+  background: var(--bg);
+}
+.score-circle-inner { position: relative; z-index: 1; }
+.score-pct { font-family: var(--font-display); font-size: 36px; font-weight: 900; color: var(--accent); }
+.score-label { font-size: 12px; color: var(--text2); }
+.score-grade {
+  font-family: var(--font-display); font-size: 48px; margin-bottom: 8px;
+}
+.score-message { color: var(--text2); font-size: 17px; margin-bottom: 40px; }
+.score-breakdown {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px;
+}
+.score-item {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+}
+.score-item h4 { font-family: var(--font-display); font-size: 28px; margin-bottom: 4px; }
+.score-item.correct h4 { color: var(--success); }
+.score-item.wrong h4 { color: var(--error); }
+.score-item.skipped h4 { color: var(--text2); }
+.score-item p { font-size: 13px; color: var(--text2); }
+
+/* HISTORY */
+.history-table {
+  width: 100%; border-collapse: collapse;
+}
+.history-table th {
+  text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text2); font-weight: 600; padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.history-table td {
+  padding: 16px; border-bottom: 1px solid rgba(255,255,255,.04);
+  font-size: 14px;
+}
+.history-table tr:hover td { background: rgba(255,255,255,.02); }
+.score-badge {
+  display: inline-block; padding: 4px 12px; border-radius: 20px;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+}
+.score-badge.high { background: rgba(46,204,113,.15); color: var(--success); }
+.score-badge.mid { background: rgba(240,165,0,.15); color: var(--accent); }
+.score-badge.low { background: rgba(231,76,60,.15); color: var(--error); }
+
+/* CONTENT SECTIONS */
+.content-section { max-width: 900px; margin: 0 auto; }
+.content-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 36px; margin-bottom: 24px;
+}
+.content-card h3 {
+  font-family: var(--font-display); font-size: 24px; margin-bottom: 16px;
+  color: var(--accent);
+}
+.content-card h4 { font-size: 16px; margin: 16px 0 8px; color: var(--text); }
+.content-card p { color: var(--text2); line-height: 1.8; margin-bottom: 12px; }
+.content-card ul { color: var(--text2); padding-left: 20px; }
+.content-card ul li { margin-bottom: 8px; line-height: 1.6; }
+.principles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+.principle-item {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 18px; transition: border-color .2s;
+}
+.principle-item:hover { border-color: var(--accent); }
+.principle-num { font-family: var(--font-mono); font-size: 11px; color: var(--accent); margin-bottom: 6px; }
+.principle-item p { color: var(--text2); font-size: 13px; line-height: 1.6; margin: 0; }
+
+/* CONTACT */
+.contact-section { max-width: 680px; margin: 0 auto; }
+.contact-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  padding: 48px; text-align: center; margin-bottom: 32px;
+}
+.contact-card h2 { font-family: var(--font-display); font-size: 32px; margin-bottom: 12px; }
+.contact-card p { color: var(--text2); margin-bottom: 32px; }
+.contact-method {
+  display: flex; align-items: center; gap: 16px; padding: 20px 24px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  margin-bottom: 16px; transition: border-color .2s; cursor: pointer;
+  text-decoration: none;
+}
+.contact-method:hover { border-color: var(--accent); }
+.contact-method-icon { font-size: 24px; }
+.contact-method-info h4 { font-size: 15px; font-weight: 600; color: var(--text); }
+.contact-method-info p { font-size: 13px; color: var(--text2); margin: 0; }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 32px; right: 32px; z-index: 9999;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 24px; font-size: 14px;
+  transform: translateX(140%); transition: transform .3s;
+  max-width: 320px; box-shadow: 0 16px 48px rgba(0,0,0,.5);
+}
+#toast.show { transform: translateX(0); }
+#toast.success { border-color: rgba(46,204,113,.4); }
+#toast.error { border-color: rgba(231,76,60,.4); }
+
+/* LOADER */
+.loader {
+  display: flex; align-items: center; justify-content: center; padding: 40px;
+}
+.loader-spin {
+  width: 32px; height: 32px; border: 3px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+.empty-state {
+  text-align: center; padding: 60px 20px; color: var(--text2);
+}
+.empty-icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state h3 { font-family: var(--font-display); font-size: 22px; color: var(--text); margin-bottom: 8px; }
+
+/* MCQ REVIEW */
+.review-item {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 24px; margin-bottom: 16px;
+}
+.review-item.correct { border-color: rgba(46,204,113,.3); }
+.review-item.wrong { border-color: rgba(231,76,60,.3); }
+.review-q { font-weight: 600; margin-bottom: 16px; }
+.review-ans { font-size: 14px; }
+.review-ans.correct { color: var(--success); }
+.review-ans.wrong { color: var(--error); }
+.review-correct { color: var(--success); font-size: 14px; margin-top: 8px; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  #navbar { padding: 0 16px; }
+  .nav-link { display: none; }
+  .features-section, .categories-section { padding: 60px 16px; }
+  .dash-layout { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: relative; top: 0; display: flex; overflow-x: auto; padding: 12px 16px; gap: 8px; }
+  .sidebar-section { display: flex; gap: 8px; margin: 0; }
+  .sidebar-label { display: none; }
+  .sidebar-item { white-space: nowrap; }
+  .dash-main { padding: 20px 16px; }
+  .score-breakdown { grid-template-columns: repeat(3, 1fr); }
+  #authPage { padding-top: 80px; }
+}
+
+/* MANIFESTO */
+.manifesto-box {
+  background: linear-gradient(135deg, rgba(240,165,0,.08), rgba(78,205,196,.06));
+  border: 1px solid rgba(240,165,0,.2); border-radius: 16px; padding: 32px;
+  margin: 20px 0;
+}
+.manifesto-box h4 { font-family: var(--font-display); font-size: 20px; margin-bottom: 16px; color: var(--accent); }
+.manifesto-values {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.manifesto-val {
+  background: rgba(255,255,255,.03); border-radius: 10px; padding: 16px;
+}
+.manifesto-val strong { display: block; color: var(--text); margin-bottom: 4px; }
+.manifesto-val span { font-size: 13px; color: var(--text2); }
+.vs { text-align: center; font-size: 12px; color: var(--text2); margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="showPage('hero')">Prod<span>Mastery</span></div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="showPage('hero')">Home</button>
+    <button class="nav-link" id="navTopics" onclick="showPage('hero'); scrollToSection('categories')">Topics</button>
+    <button class="nav-link" id="navAbout" onclick="showPage('hero'); scrollToSection('features')">About</button>
+    <button class="nav-link" id="navContact" onclick="goContact()">Contact</button>
+    <button class="nav-link" id="navLogin" onclick="showPage('auth')">Login</button>
+    <button class="btn btn-primary btn-sm" id="navRegister" onclick="showPage('auth'); switchTab('register')">Get Started</button>
+  </div>
+  <div id="userMenu" class="hidden">
+    <button class="nav-link" onclick="showPage('dash'); switchPanel('dashboard')">Dashboard</button>
+    <div id="userAvatar" onclick="showPage('dash'); switchPanel('dashboard')">U</div>
+    <button class="btn btn-outline btn-sm" onclick="signOut()">Logout</button>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ===== HERO PAGE ===== -->
+<div id="heroPage" class="page active">
+  <section class="hero-section">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge fade-up">Product Management Excellence Platform</div>
+      <h1 class="hero-title fade-up fade-up-1">Master <em>Product</em><br>Management</h1>
+      <p class="hero-sub fade-up fade-up-2">Deep-dive into strategic product design, Agile methodologies, and frameworks through interactive quizzes, curated content, and real-time feedback.</p>
+      <div class="hero-cta fade-up fade-up-3">
+        <button class="btn btn-primary" onclick="showPage('auth'); switchTab('register')">🚀 Start Learning Free</button>
+        <button class="btn btn-outline" onclick="scrollToSection('categories')">📚 Explore Topics</button>
+      </div>
+      <div class="hero-stats fade-up">
+        <div class="hero-stat"><h3>55+</h3><p>MCQ Questions</p></div>
+        <div class="hero-stat"><h3>2</h3><p>Core Modules</p></div>
+        <div class="hero-stat"><h3>100%</h3><p>Free Access</p></div>
+        <div class="hero-stat"><h3>∞</h3><p>Quiz Attempts</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section" id="features">
+    <div class="section-header">
+      <div class="tag">Why ProdMastery</div>
+      <h2 style="margin-top:14px">Built for Aspiring<br>Product Leaders</h2>
+      <p>Every feature designed around your learning journey</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🎯</div>
+        <h3>Adaptive MCQ Quiz</h3>
+        <p>Every attempt gives you fresh shuffled questions from our bank of 55+ MCQs. Instant feedback shows you what's right, what's wrong, and why.</p>
+      </div>
+      <div class="feature-card fade-up fade-up-1">
+        <div class="feature-icon">📊</div>
+        <h3>Detailed Scorecards</h3>
+        <p>Get a comprehensive performance breakdown with correct/incorrect counts, percentage score, grade, and a full question review after every quiz.</p>
+      </div>
+      <div class="feature-card fade-up fade-up-2">
+        <div class="feature-icon">🕐</div>
+        <h3>History Tracking</h3>
+        <p>Every quiz attempt is saved in your session. Track your progress, see score trends, and identify areas needing more practice.</p>
+      </div>
+      <div class="feature-card fade-up fade-up-1">
+        <div class="feature-icon">🔥</div>
+        <h3>Curated Content</h3>
+        <p>In-depth coverage of Product Management 2.4 fundamentals and Agile product management—concepts, benefits, principles, and the Agile Manifesto.</p>
+      </div>
+      <div class="feature-card fade-up fade-up-2">
+        <div class="feature-icon">⚡</div>
+        <h3>Quiz history</h3>
+        <p>Your quiz history is saved for the session. View past attempts and scores from your dashboard.</p>
+      </div>
+      <div class="feature-card fade-up fade-up-3">
+        <div class="feature-icon">🏆</div>
+        <h3>Performance Analytics</h3>
+        <p>View your best score, average performance, total quizzes taken, and track improvement streaks right from your personal dashboard.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="categories-section" id="categories">
+    <div class="inner">
+      <div class="section-header">
+        <div class="tag">Topic Modules</div>
+        <h2 style="margin-top:14px">What You'll Learn</h2>
+        <p>Two comprehensive modules covering modern product management</p>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-card" onclick="showPage('auth')">
+          <div class="cat-icon">🧭</div>
+          <h3>Product Management 2.4</h3>
+          <p>Strategic steps for sustainable design of a product — from discovery to lifecycle management.</p>
+          <div class="cat-badge"><span class="tag">6 Key Topics</span></div>
+        </div>
+        <div class="cat-card" onclick="showPage('auth')">
+          <div class="cat-icon">⚡</div>
+          <h3>Agile Product Management</h3>
+          <p>Concepts, benefits, principles, and the Agile Manifesto for modern product teams.</p>
+          <div class="cat-badge"><span class="tag">4 Core Areas</span></div>
+        </div>
+        <div class="cat-card" onclick="showPage('auth')">
+          <div class="cat-icon">📝</div>
+          <h3>MCQ Quiz Bank</h3>
+          <p>55+ questions spanning both modules. Shuffled every attempt for genuine learning.</p>
+          <div class="cat-badge"><span class="tag">55+ Questions</span></div>
+        </div>
+        <div class="cat-card" onclick="showPage('auth')">
+          <div class="cat-icon">📈</div>
+          <h3>Progress Dashboard</h3>
+          <p>Personal analytics, quiz history, score tracking, and performance trends.</p>
+          <div class="cat-badge"><span class="tag">Real-time Data</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT SECTION -->
+  <section id="contactSection" style="padding: 80px 40px; background: var(--bg);">
+    <div class="contact-section" style="margin: 0 auto;">
+      <div class="section-header" style="text-align:center;margin-bottom:40px;">
+        <div class="tag">Get In Touch</div>
+        <h2 style="font-family:var(--font-display);font-size:clamp(28px,4vw,42px);margin-top:14px;">Contact Us</h2>
+        <p style="color:var(--text2);">Have questions? We'd love to hear from you.</p>
+      </div>
+      <a href="tel:9529719407" class="contact-method" style="text-decoration:none;display:flex;">
+        <div class="contact-method-icon">📞</div>
+        <div class="contact-method-info">
+          <h4>Phone / WhatsApp</h4>
+          <p>9529719407</p>
+        </div>
+      </a>
+      <a href="mailto:lagadvikas92@gmail.com" class="contact-method" style="text-decoration:none;display:flex;">
+        <div class="contact-method-icon">✉️</div>
+        <div class="contact-method-info">
+          <h4>Email</h4>
+          <p>lagadvikas92@gmail.com</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="features-section" id="trendingTopicsSection">
+    <div class="section-header">
+      <div class="tag">Trending Now</div>
+      <h2 style="margin-top:14px">Trending Product Topics</h2>
+      <p>Live topics inspired by Google Trends (demo)</p>
+    </div>
+    <div class="card" id="trendingTopicsCard">
+      <div class="loader" id="trendingLoader"><div class="loader-spin"></div></div>
+      <ul id="trendingList" class="trending-list hidden"></ul>
+      <div id="trendingError" class="empty-state hidden" style="padding:20px 0;">
+        <div class="empty-icon">🔥</div>
+        <h3>Unable to load live trends</h3>
+        <p>Showing sample trending topics related to product management.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer style="background:var(--bg2);border-top:1px solid var(--border);padding:40px;text-align:center;">
+    <div style="font-family:var(--font-display);font-size:24px;color:var(--accent);margin-bottom:8px;">Prod<span style="color:var(--text)">Mastery</span></div>
+    <p style="color:var(--text2);font-size:14px;">A professional product management learning platform · © 2026</p>
+    <div style="margin-top:16px;display:flex;gap:20px;justify-content:center;">
+      <span style="color:var(--text2);font-size:13px;">📞 9529719407</span>
+      <span style="color:var(--text2);font-size:13px;">✉️ lagadvikas92@gmail.com</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== AUTH PAGE ===== -->
+<div id="authPage" class="page">
+  <div class="auth-box">
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="loginTab" onclick="switchTab('login')">Sign In</div>
+      <div class="auth-tab" id="registerTab" onclick="switchTab('register')">Create Account</div>
+    </div>
+    <div class="auth-form-box">
+      <div id="authMsg"></div>
+
+      <!-- LOGIN -->
+      <div id="loginForm">
+        <h2 class="auth-title">Welcome back</h2>
+        <p class="auth-sub">Sign in to access your dashboard and quiz history. <em style="color:var(--accent);">Demo: use any email and password.</em></p>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="Your password">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doLogin()">Sign In →</button>
+        <div class="auth-divider"><span>or</span></div>
+        <p style="text-align:center;font-size:14px;color:var(--text2);">Don't have an account? <a href="#" onclick="switchTab('register')" style="color:var(--accent);">Register free</a></p>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="registerForm" class="hidden">
+        <h2 class="auth-title">Start learning</h2>
+        <p class="auth-sub">Create your free account to begin your product management journey. <em style="color:var(--accent);">Demo: use any name, email, and password (6+ chars).</em></p>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="regName" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="regEmail" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="regPassword" placeholder="Min. 6 characters">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doRegister()">Create Account →</button>
+        <div class="auth-divider"><span>or</span></div>
+        <p style="text-align:center;font-size:14px;color:var(--text2);">Already have an account? <a href="#" onclick="switchTab('login')" style="color:var(--accent);">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD PAGE ===== -->
+<div id="dashPage" class="page">
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Main</div>
+        <button class="sidebar-item active" id="sNav-dashboard" onclick="switchPanel('dashboard')"><span class="icon">🏠</span> Dashboard</button>
+        <button class="sidebar-item" id="sNav-topics" onclick="switchPanel('topics')"><span class="icon">📚</span> Topics</button>
+        <button class="sidebar-item" id="sNav-quiz" onclick="startQuizFlow()"><span class="icon">✏️</span> Take Quiz</button>
+        <button class="sidebar-item" id="sNav-analytics" onclick="switchPanel('analytics')"><span class="icon">📈</span> Analytics</button>
+        <button class="sidebar-item" id="sNav-history" onclick="switchPanel('history')"><span class="icon">📋</span> History</button>
+        <button class="sidebar-item" id="sNav-profile" onclick="switchPanel('profile')"><span class="icon">👤</span> Profile</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Learn</div>
+        <button class="sidebar-item" onclick="switchPanel('pm24')"><span class="icon">🧭</span> PM 2.4</button>
+        <button class="sidebar-item" onclick="switchPanel('agile')"><span class="icon">⚡</span> Agile PM</button>
+        <button class="sidebar-item" onclick="switchPanel('contact')"><span class="icon">💬</span> Contact</button>
+      </div>
+    </aside>
+    <main class="dash-main">
+
+      <!-- DASHBOARD PANEL -->
+      <div class="dash-panel active" id="panel-dashboard">
+        <div class="panel-header">
+          <h2>Welcome back, <span id="dashUserName" style="color:var(--accent)">Learner</span> 👋</h2>
+          <p>Track your progress and continue your product management journey</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-num" id="statTotal">0</div>
+            <div class="stat-label">Quizzes Taken</div>
+            <div class="stat-change">↑ Total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statBest">—</div>
+            <div class="stat-label">Best Score</div>
+            <div class="stat-change" style="color:var(--accent3)">🏆 Best</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statAvg">—</div>
+            <div class="stat-label">Average Score</div>
+            <div class="stat-change" style="color:var(--accent2)">📊 Avg</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statStreak">0</div>
+            <div class="stat-label">Day Streak</div>
+            <div class="stat-change" style="color:var(--accent)">🔥</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;">
+          <div class="card" style="cursor:pointer;" onclick="startQuizFlow()">
+            <div style="font-size:32px;margin-bottom:12px;">✏️</div>
+            <h3 style="font-family:var(--font-display);font-size:20px;margin-bottom:8px;">Take a Quiz</h3>
+            <p style="color:var(--text2);font-size:14px;">Test your knowledge across both modules</p>
+            <button class="btn btn-primary btn-sm" style="margin-top:16px;">Start Now →</button>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="switchPanel('topics')">
+            <div style="font-size:32px;margin-bottom:12px;">📖</div>
+            <h3 style="font-family:var(--font-display);font-size:20px;margin-bottom:8px;">Study Content</h3>
+            <p style="color:var(--text2);font-size:14px;">Review PM 2.4 and Agile fundamentals</p>
+            <button class="btn btn-outline btn-sm" style="margin-top:16px;">Browse →</button>
+          </div>
+        </div>
+        <div class="content-card">
+          <h3>📈 Recent Activity</h3>
+          <div id="recentActivity"><div class="loader"><div class="loader-spin"></div></div></div>
+        </div>
+      </div>
+
+      <!-- TOPICS PANEL -->
+      <div class="dash-panel" id="panel-topics">
+        <div class="panel-header">
+          <h2>📚 Learning Modules</h2>
+          <p>Deep-dive into each topic area to build your expertise</p>
+        </div>
+        <div class="topic-cards">
+          <div class="topic-card" onclick="switchPanel('pm24')">
+            <div class="topic-card-header">
+              <span class="topic-num">MODULE 01</span>
+              <span class="topic-icon">🧭</span>
+            </div>
+            <h3>Product Management 2.4</h3>
+            <p>Strategic steps for sustainable design of a product. Covers product lifecycle, discovery, design thinking, roadmapping, metrics, and launch strategy.</p>
+            <div class="topic-card-footer">
+              <span class="topic-tag">6 Topics · Deep Content</span>
+              <button class="btn btn-primary btn-sm">Study →</button>
+            </div>
+          </div>
+          <div class="topic-card" onclick="switchPanel('agile')">
+            <div class="topic-card-header">
+              <span class="topic-num">MODULE 02</span>
+              <span class="topic-icon">⚡</span>
+            </div>
+            <h3>Agile Product Management</h3>
+            <p>Concept, benefits, principles, and the Agile Manifesto. Learn scrum, kanban, sprints, user stories, and iterative development for product teams.</p>
+            <div class="topic-card-footer">
+              <span class="topic-tag">4 Core Areas · Manifesto</span>
+              <button class="btn btn-primary btn-sm">Study →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PM 2.4 PANEL -->
+      <div class="dash-panel" id="panel-pm24">
+        <div class="panel-header">
+          <h2>🧭 Product Management 2.4</h2>
+          <p>Strategic steps for sustainable design of a product</p>
+        </div>
+        <div class="content-section">
+          <div class="content-card">
+            <h3>What is Product Management 2.4?</h3>
+            <p>Product Management 2.4 refers to the evolved, holistic approach to managing a product's lifecycle with a focus on <strong style="color:var(--text)">sustainability, user-centricity, and strategic alignment</strong>. Unlike earlier frameworks, PM 2.4 integrates continuous discovery, data-driven decision making, and ethical product design principles throughout every stage of the product's life.</p>
+            <p>The "2.4" designation reflects a matured methodology that incorporates feedback from decades of product failures and successes across industries, emphasizing long-term value creation over short-term feature delivery.</p>
+          </div>
+
+          <div class="content-card">
+            <h3>1. Product Discovery</h3>
+            <p>The foundation of sustainable product design begins with deep user empathy and problem validation. Product discovery ensures teams build the right thing before building things right.</p>
+            <h4>Key Techniques:</h4>
+            <ul>
+              <li><strong>User Interviews:</strong> Qualitative conversations to uncover unmet needs, pain points, and behavioral patterns</li>
+              <li><strong>Jobs-to-be-Done (JTBD):</strong> Framing problems around the progress users want to make in their lives</li>
+              <li><strong>Opportunity Scoring:</strong> Quantifying gaps between importance and satisfaction to prioritize ruthlessly</li>
+              <li><strong>Pretotyping:</strong> Validating demand before building—fake door tests, landing pages, concierge MVPs</li>
+            </ul>
+          </div>
+
+          <div class="content-card">
+            <h3>2. Design Thinking & Sustainable Design</h3>
+            <p>Sustainable product design considers the <strong style="color:var(--text)">economic, social, and environmental impact</strong> of product decisions. PM 2.4 embeds design thinking as a continuous practice, not just a workshop activity.</p>
+            <div class="principles-grid">
+              <div class="principle-item">
+                <div class="principle-num">STEP 01</div>
+                <p><strong style="color:var(--text)">Empathize</strong> — Deep research into user context, behavior, and motivations</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">STEP 02</div>
+                <p><strong style="color:var(--text)">Define</strong> — Synthesize insights into precise problem statements (HMW)</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">STEP 03</div>
+                <p><strong style="color:var(--text)">Ideate</strong> — Divergent thinking to generate creative, unconstrained solutions</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">STEP 04</div>
+                <p><strong style="color:var(--text)">Prototype</strong> — Rapid low-fidelity experiments to externalize and test ideas</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">STEP 05</div>
+                <p><strong style="color:var(--text)">Test</strong> — Validate assumptions with real users before full investment</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">STEP 06</div>
+                <p><strong style="color:var(--text)">Implement</strong> — Scale validated solutions with measurable success criteria</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3>3. Product Roadmapping</h3>
+            <p>A product roadmap in PM 2.4 is a <strong style="color:var(--text)">strategic communication tool</strong>, not a feature list. It aligns stakeholders around outcomes (not outputs), reflects priorities transparently, and adapts to new learnings.</p>
+            <h4>Roadmap Formats:</h4>
+            <ul>
+              <li><strong>Now-Next-Later:</strong> Visualizes priority without false date precision; ideal for agile environments</li>
+              <li><strong>Outcome-based Roadmap:</strong> Organized by problems to solve and metrics to move, not features to ship</li>
+              <li><strong>Theme-based Roadmap:</strong> Groups work by strategic themes; easier for non-technical stakeholders</li>
+              <li><strong>OKR-aligned Roadmap:</strong> Each roadmap item tied to a measurable Objective and Key Result</li>
+            </ul>
+          </div>
+
+          <div class="content-card">
+            <h3>4. Product Lifecycle Management</h3>
+            <p>Every product follows a lifecycle: <strong style="color:var(--text)">Introduction → Growth → Maturity → Decline</strong>. Sustainable PM means making strategic decisions at each stage to maximize value and minimize waste.</p>
+            <h4>Stage Strategies:</h4>
+            <ul>
+              <li><strong>Introduction:</strong> Focus on acquisition, product-market fit signals, and learning velocity</li>
+              <li><strong>Growth:</strong> Optimize onboarding, scale growth loops, and expand to adjacent segments</li>
+              <li><strong>Maturity:</strong> Defensibility, retention, monetization optimization, and international expansion</li>
+              <li><strong>Decline:</strong> Strategic sunset, data migration, user transition, or pivot to new opportunity</li>
+            </ul>
+          </div>
+
+          <div class="content-card">
+            <h3>5. Metrics & Product Analytics</h3>
+            <p>PM 2.4 is ruthlessly metric-driven. The goal is identifying <strong style="color:var(--text)">North Star Metrics (NSMs)</strong> that proxy long-term value creation and building a metric tree that drives alignment across the organization.</p>
+            <h4>Key Frameworks:</h4>
+            <ul>
+              <li><strong>HEART Framework:</strong> Happiness, Engagement, Adoption, Retention, Task Success</li>
+              <li><strong>AARRR Pirate Metrics:</strong> Acquisition, Activation, Retention, Referral, Revenue</li>
+              <li><strong>North Star Metric:</strong> Single metric reflecting core value exchange (e.g., Spotify's Monthly Active Listeners)</li>
+              <li><strong>Leading vs Lagging:</strong> Distinguish predictive behavioral signals from outcome metrics</li>
+            </ul>
+          </div>
+
+          <div class="content-card">
+            <h3>6. Go-to-Market Strategy</h3>
+            <p>A successful product launch requires a comprehensive GTM strategy that coordinates product, marketing, sales, and customer success teams around a unified launch plan.</p>
+            <h4>GTM Components:</h4>
+            <ul>
+              <li><strong>Positioning Statement:</strong> For [target user] who [has need], [product] is a [category] that [key benefit], unlike [alternatives]</li>
+              <li><strong>Launch Tiers:</strong> Tier 1 (major releases), Tier 2 (significant features), Tier 3 (minor improvements)</li>
+              <li><strong>Pricing Strategy:</strong> Value-based, freemium, usage-based, or enterprise licensing models</li>
+              <li><strong>Feedback Loops:</strong> Post-launch monitoring, NPS, support ticket analysis, and rapid iteration cadence</li>
+            </ul>
+          </div>
+
+          <div style="text-align:center;margin-top:28px;">
+            <button class="btn btn-primary" onclick="startQuizFlow()">📝 Test Your Knowledge →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGILE PM PANEL -->
+      <div class="dash-panel" id="panel-agile">
+        <div class="panel-header">
+          <h2>⚡ Agile Product Management</h2>
+          <p>Concepts, benefits, principles, and the Agile Manifesto</p>
+        </div>
+        <div class="content-section">
+          <div class="content-card">
+            <h3>What is Agile Product Management?</h3>
+            <p>Agile Product Management is an <strong style="color:var(--text)">iterative, incremental approach</strong> to developing and managing products. Rather than planning everything upfront and executing a rigid plan, Agile embraces change, values continuous learning, and delivers working software frequently to gather real user feedback.</p>
+            <p>It combines Agile software development principles with product management strategy to create a flexible, customer-first approach to building products that solve real problems.</p>
+          </div>
+
+          <div class="content-card">
+            <h3>Core Concept</h3>
+            <p>The central premise of Agile PM is the <strong style="color:var(--text)">Build-Measure-Learn loop</strong>: ship small, measure impact, learn from data, and adjust. This tight feedback cycle dramatically reduces risk compared to waterfall approaches where months or years pass before users see anything.</p>
+            <h4>Key Concepts:</h4>
+            <ul>
+              <li><strong>Sprints/Iterations:</strong> Fixed time-boxes (1–4 weeks) where teams plan, build, review, and retrospect</li>
+              <li><strong>Product Backlog:</strong> Prioritized list of everything the product might ever need, constantly refined</li>
+              <li><strong>User Stories:</strong> Requirements written from user perspective: "As a [user], I want [goal] so that [benefit]"</li>
+              <li><strong>Velocity:</strong> Measure of how much work a team completes per sprint; used for capacity planning</li>
+              <li><strong>Definition of Done (DoD):</strong> Shared agreement on what "complete" means for any piece of work</li>
+            </ul>
+          </div>
+
+          <div class="content-card">
+            <h3>Benefits of Agile Product Management</h3>
+            <div class="principles-grid">
+              <div class="principle-item">
+                <div class="principle-num">BENEFIT 01</div>
+                <p><strong style="color:var(--text)">Faster Time to Market</strong> — Incremental releases mean customers get value sooner</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">BENEFIT 02</div>
+                <p><strong style="color:var(--text)">Reduced Risk</strong> — Small batch delivery limits the blast radius of any mistake</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">BENEFIT 03</div>
+                <p><strong style="color:var(--text)">Higher Quality</strong> — Continuous testing and review within each sprint catches defects early</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">BENEFIT 04</div>
+                <p><strong style="color:var(--text)">Customer Satisfaction</strong> — Frequent delivery and feedback loops keep the product aligned to real needs</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">BENEFIT 05</div>
+                <p><strong style="color:var(--text)">Team Morale</strong> — Empowered self-organizing teams with clear goals perform better</p>
+              </div>
+              <div class="principle-item">
+                <div class="principle-num">BENEFIT 06</div>
+                <p><strong style="color:var(--text)">Adaptability</strong> — Pivot quickly when market conditions or user needs change</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3>12 Principles of Agile</h3>
+            <p>The Agile Manifesto is supported by twelve guiding principles. These principles define how Agile teams operate in practice:</p>
+            <div class="principles-grid">
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 01</div><p>Satisfy customers through early and continuous delivery of valuable software</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 02</div><p>Welcome changing requirements, even late in development</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 03</div><p>Deliver working software frequently, from weeks to months, preferring shorter timescales</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 04</div><p>Business people and developers must work together daily throughout the project</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 05</div><p>Build projects around motivated individuals; give them the environment and trust they need</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 06</div><p>Face-to-face conversation is the most efficient method of conveying information</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 07</div><p>Working software is the primary measure of progress</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 08</div><p>Agile processes promote sustainable development at a constant pace</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 09</div><p>Continuous attention to technical excellence and good design enhances agility</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 10</div><p>Simplicity — the art of maximizing the amount of work not done — is essential</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 11</div><p>The best architectures, requirements, and designs emerge from self-organizing teams</p></div>
+              <div class="principle-item"><div class="principle-num">PRINCIPLE 12</div><p>At regular intervals, the team reflects on how to become more effective, then adjusts</p></div>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3>The Agile Manifesto</h3>
+            <p>In February 2001, seventeen software practitioners gathered and published the <strong style="color:var(--text)">Agile Manifesto</strong>—a brief document that transformed how software is built worldwide.</p>
+            <div class="manifesto-box">
+              <h4>We are uncovering better ways of developing software by doing it and helping others do it. Through this work we have come to value:</h4>
+              <div class="manifesto-values">
+                <div class="manifesto-val">
+                  <strong>Individuals & Interactions</strong>
+                  <span>People and communication are the heart of great products</span>
+                </div>
+                <div class="manifesto-val" style="background:rgba(240,165,0,.06);border:1px solid rgba(240,165,0,.15);">
+                  <strong style="color:var(--accent)">over Processes & Tools</strong>
+                  <span>Tools support teams; they don't replace judgment</span>
+                </div>
+                <div class="manifesto-val">
+                  <strong>Working Software</strong>
+                  <span>Demonstrable, functional product is true progress</span>
+                </div>
+                <div class="manifesto-val" style="background:rgba(240,165,0,.06);border:1px solid rgba(240,165,0,.15);">
+                  <strong style="color:var(--accent)">over Comprehensive Documentation</strong>
+                  <span>Documentation aids, but doesn't substitute delivery</span>
+                </div>
+                <div class="manifesto-val">
+                  <strong>Customer Collaboration</strong>
+                  <span>Continuous partnership builds the right product</span>
+                </div>
+                <div class="manifesto-val" style="background:rgba(240,165,0,.06);border:1px solid rgba(240,165,0,.15);">
+                  <strong style="color:var(--accent)">over Contract Negotiation</strong>
+                  <span>Trust and shared goals outperform rigid contracts</span>
+                </div>
+                <div class="manifesto-val">
+                  <strong>Responding to Change</strong>
+                  <span>Adaptability is a competitive advantage</span>
+                </div>
+                <div class="manifesto-val" style="background:rgba(240,165,0,.06);border:1px solid rgba(240,165,0,.15);">
+                  <strong style="color:var(--accent)">over Following a Plan</strong>
+                  <span>Plans guide but reality dictates; learn and pivot</span>
+                </div>
+              </div>
+              <p style="color:var(--text2);font-size:14px;margin-top:20px;font-style:italic;">"That is, while there is value in the items on the right, we value the items on the left more."</p>
+            </div>
+          </div>
+
+          <div style="text-align:center;margin-top:28px;">
+            <button class="btn btn-primary" onclick="startQuizFlow()">📝 Test Your Knowledge →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ SELECTION PANEL -->
+      <div class="dash-panel" id="panel-quiz-select">
+        <div class="panel-header">
+          <h2>✏️ Take a Quiz</h2>
+          <p>Choose your quiz category and challenge yourself</p>
+        </div>
+        <div class="topic-cards">
+          <div class="topic-card" onclick="beginQuiz('pm24')">
+            <div class="topic-card-header">
+              <span class="topic-num">MODULE 01</span>
+              <span class="topic-icon">🧭</span>
+            </div>
+            <h3>Product Management 2.4</h3>
+            <p>25 questions covering product discovery, design thinking, roadmapping, lifecycle, metrics, and GTM strategy.</p>
+            <div class="topic-card-footer">
+              <span class="topic-tag">25 Questions · ~15 min</span>
+              <button class="btn btn-primary btn-sm">Start Quiz →</button>
+            </div>
+          </div>
+          <div class="topic-card" onclick="beginQuiz('agile')">
+            <div class="topic-card-header">
+              <span class="topic-num">MODULE 02</span>
+              <span class="topic-icon">⚡</span>
+            </div>
+            <h3>Agile Product Management</h3>
+            <p>25 questions on Agile concepts, benefits, principles, manifesto, Scrum, Kanban, and iterative development.</p>
+            <div class="topic-card-footer">
+              <span class="topic-tag">25 Questions · ~15 min</span>
+              <button class="btn btn-primary btn-sm">Start Quiz →</button>
+            </div>
+          </div>
+          <div class="topic-card" onclick="beginQuiz('full')">
+            <div class="topic-card-header">
+              <span class="topic-num">FULL BANK</span>
+              <span class="topic-icon">📝</span>
+            </div>
+            <h3>Mixed Comprehensive Test</h3>
+            <p>Challenge yourself with the full 100-question mixed bank across all topics.</p>
+            <div class="topic-card-footer">
+              <span class="topic-tag">100 Questions · ~60–75 min</span>
+              <button class="btn btn-primary btn-sm">Start Full Test →</button>
+            </div>
+          </div>
+          <div class="topic-card" onclick="beginQuiz('mixed')">
+            <div class="topic-card-header">
+              <span class="topic-num">MIXED</span>
+              <span class="topic-icon">🎯</span>
+            </div>
+            <h3>Full Mixed Quiz</h3>
+            <p>30 randomly selected questions from both modules. New shuffle every attempt for fresh challenge.</p>
+            <div class="topic-card-footer">
+              <span class="topic-tag">30 Questions · ~20 min</span>
+              <button class="btn btn-primary btn-sm">Start Quiz →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ PANEL -->
+      <div class="dash-panel" id="panel-quiz">
+        <div class="quiz-container" style="padding:0;max-width:100%;">
+          <div class="quiz-header">
+            <div class="quiz-meta">
+              <span class="quiz-counter" id="qCounter">Question 1 of 25</span>
+              <span class="quiz-time-group">
+                <span class="quiz-elapsed" id="qElapsed">Time: 0:00</span>
+                <span class="quiz-timer" id="qTimer">30s</span>
+              </span>
+            </div>
+            <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qProgress" style="width:4%"></div></div>
+            <span class="quiz-category" id="qCategory"></span>
+          </div>
+          <p class="quiz-question" id="qText"></p>
+          <div class="quiz-options" id="qOptions"></div>
+          <div id="qExplanation" class="quiz-explanation hidden"></div>
+          <div class="quiz-nav">
+            <div id="qScore" style="font-family:var(--font-mono);font-size:14px;color:var(--text2);">✅ 0 | ❌ 0</div>
+            <div style="display:flex;gap:12px;">
+              <button class="btn btn-outline btn-sm" id="qPrevBtn" onclick="prevQuestion()" style="display:none;">← Back</button>
+              <button class="btn btn-outline btn-sm" id="qShowAnsBtn" onclick="showAnswer()" style="display:none;" title="See Answer">👁️ See Answer</button>
+              <button class="btn btn-primary btn-sm" id="qNextBtn" onclick="nextQuestion()" style="display:none;">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCORECARD PANEL -->
+      <div class="dash-panel" id="panel-score">
+        <div class="scorecard">
+          <div class="score-circle" id="scoreCircle">
+            <div class="score-circle-inner">
+              <div class="score-pct" id="scorePct">0%</div>
+              <div class="score-label">Score</div>
+            </div>
+          </div>
+          <div class="score-grade" id="scoreGrade">—</div>
+          <p class="score-message" id="scoreMessage"></p>
+          <div class="score-breakdown">
+            <div class="score-item correct"><h4 id="scoreCorrect">0</h4><p>Correct</p></div>
+            <div class="score-item wrong"><h4 id="scoreWrong">0</h4><p>Incorrect</p></div>
+            <div class="score-item skipped"><h4 id="scoreTotal">0</h4><p>Total</p></div>
+          </div>
+          <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:40px;">
+            <button class="btn btn-primary" onclick="startQuizFlow()">🔄 Try Again</button>
+            <button class="btn btn-outline" onclick="switchPanel('history')">📋 View History</button>
+            <button class="btn btn-outline" onclick="switchPanel('review')">🔍 Review Answers</button>
+          </div>
+          <div class="content-card" style="margin-top:24px;">
+            <h3>About This Platform</h3>
+            <p>ProdMastery is a learning platform focused on modern product management. Practice with MCQs, track your progress, and study modules on PM 2.4 and Agile PM.</p>
+          </div>
+          <div id="reviewSection"></div>
+        </div>
+      </div>
+
+      <!-- REVIEW PANEL -->
+      <div class="dash-panel" id="panel-review">
+        <div class="panel-header">
+          <h2>🔍 Answer Review</h2>
+          <p>See what you got right and where to improve</p>
+        </div>
+        <div id="reviewContent"></div>
+        <button class="btn btn-outline" onclick="switchPanel('score')" style="margin-top:20px;">← Back to Scorecard</button>
+      </div>
+
+      <!-- ANALYTICS PANEL -->
+      <div class="dash-panel" id="panel-analytics">
+        <div class="panel-header">
+          <h2>📊 Performance Analytics</h2>
+          <p>Detailed breakdown of your learning progress and performance</p>
+        </div>
+        <div class="analytics-grid">
+          <div class="chart-card">
+            <h3>Overall Accuracy</h3>
+            <div class="accuracy-badge" id="analyticsAccuracy">0%</div>
+            <p style="text-align:center;color:var(--text2);font-size:14px;">Total accuracy across all modules</p>
+          </div>
+          <div class="chart-card">
+            <h3>Answers Distribution</h3>
+            <div class="chart-container">
+              <canvas id="correctIncorrectChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card" style="grid-column: span 1;">
+            <h3>Topic Performance</h3>
+            <div class="chart-container">
+              <canvas id="topicBarChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Areas for Improvement</h3>
+            <div id="weakTopicsContainer">
+              <div class="empty-state">
+                <p>Take more quizzes to see suggestions</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY PANEL -->
+      <div class="dash-panel" id="panel-history">
+        <div class="panel-header">
+          <h2>📋 Quiz History</h2>
+          <p>All your past quiz attempts and scores</p>
+        </div>
+        <div id="historyContent"><div class="loader"><div class="loader-spin"></div></div></div>
+      </div>
+
+      <!-- CONTACT PANEL -->
+      <div class="dash-panel" id="panel-contact">
+        <div class="panel-header">
+          <h2>💬 Contact Us</h2>
+          <p>We're here to help with any questions</p>
+        </div>
+        <div class="contact-section">
+          <div class="contact-card">
+            <h2>Get in Touch</h2>
+            <p>Have questions about the platform or course content? Reach out to us anytime.</p>
+          </div>
+          <a href="tel:9529719404" class="contact-method">
+            <div class="contact-method-icon">📞</div>
+            <div class="contact-method-info">
+              <h4>Phone / WhatsApp</h4>
+              <p>9529719404 — Available Mon–Sat, 9 AM–6 PM</p>
+            </div>
+          </a>
+          <a href="mailto:lagadvikas92@gmail.com" class="contact-method">
+            <div class="contact-method-icon">✉️</div>
+            <div class="contact-method-info">
+              <h4>Email</h4>
+              <p>lagadvikas92@gmail.com — We reply within 24 hours</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- PROFILE PANEL -->
+      <div class="dash-panel" id="panel-profile">
+        <div class="panel-header">
+          <h2>👤 Your Profile</h2>
+          <p>View your basic account and learning information</p>
+        </div>
+        <div class="content-section">
+          <div class="content-card">
+            <h3>Account Details</h3>
+            <p><strong>Name:</strong> <span id="profileName">-</span></p>
+            <p><strong>Email:</strong> <span id="profileEmail">-</span></p>
+          </div>
+          <div class="content-card">
+            <h3>Learning Summary</h3>
+            <p><strong>Total Quizzes:</strong> <span id="profileTotal">0</span></p>
+            <p><strong>Best Score:</strong> <span id="profileBest">—</span></p>
+            <p><strong>Average Score:</strong> <span id="profileAvg">—</span></p>
+          </div>
+          <div class="chart-card" style="margin-top:24px;">
+            <h3>Quick Performance View</h3>
+            <div class="chart-container" style="height:200px;">
+              <canvas id="profilePieChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// ============================
+// DEMO MODE (no Firebase)
+// ============================
+let currentUser = null;
+let demoHistory = [];
+let demoStats = { total: 0, best: 0, avg: 0 };
+let demoUser = null;
+
+// ============================
+// QUIZ DATA — 55+ Questions
+// ============================
+const PM24_QUESTIONS = [
+  { q: "What does 'sustainable product design' in PM 2.4 primarily focus on?", opts: ["Maximizing short-term features","Long-term value creation with minimal waste","Reducing development costs","Building the fastest product"], ans: 1, cat: "PM 2.4", exp: "PM 2.4 focuses on creating long-term value sustainably, integrating user needs, ethical considerations, and measurable outcomes." },
+  { q: "Which framework helps product managers understand what 'jobs' users are trying to accomplish?", opts: ["AARRR Metrics","Jobs-to-be-Done (JTBD)","OKR Framework","RACI Matrix"], ans: 1, cat: "Product Discovery", exp: "JTBD frames problems around the progress users want to make in their lives, not just features they want." },
+  { q: "A 'North Star Metric' in product management represents:", opts: ["The highest revenue quarter","A metric reflecting core value exchange with users","The company's annual target","Total number of features shipped"], ans: 1, cat: "PM Metrics", exp: "NSM is the single metric that best captures the core value the product delivers to users, acting as a proxy for long-term success." },
+  { q: "In the Design Thinking process, what does 'Empathize' involve?", opts: ["Building prototypes quickly","Deep user research to understand context and motivations","Generating as many ideas as possible","Testing solutions with users"], ans: 1, cat: "Design Thinking", exp: "The Empathize stage focuses on deep qualitative understanding of users through observation, interviews, and immersion." },
+  { q: "What is a 'pretotype' in product discovery?", opts: ["A high-fidelity prototype","A way to validate demand before building, using fake door tests","A type of A/B test","A design system component"], ans: 1, cat: "Product Discovery", exp: "Pretotyping validates whether users even want a product before investing in building it. Examples include fake door tests and landing pages." },
+  { q: "The 'Now-Next-Later' roadmap format is valued because:", opts: ["It includes specific dates for every feature","It avoids false date precision while showing priority","It shows only completed features","It is mandatory for all Agile teams"], ans: 1, cat: "Roadmapping", exp: "Now-Next-Later communicates strategy and priority without committing to dates that are often unreliable in product development." },
+  { q: "In the product lifecycle, 'Growth' stage strategy typically focuses on:", opts: ["Sunsetting the product","Optimizing onboarding and scaling growth loops","Reducing marketing spend","Freezing the feature set"], ans: 1, cat: "Product Lifecycle", exp: "During Growth, teams optimize activation, retention, and referral mechanisms to accelerate user and revenue growth." },
+  { q: "The HEART framework measures:", opts: ["Hardware efficiency","Happiness, Engagement, Adoption, Retention, Task Success","High-level Enterprise Architecture Review","Human-centered Engineering Approaches"], ans: 1, cat: "PM Metrics", exp: "Google's HEART framework provides user-centered metrics: Happiness, Engagement, Adoption, Retention, and Task Success." },
+  { q: "An 'opportunity scoring' technique involves:", opts: ["Scoring job candidates for PM roles","Quantifying gaps between importance and user satisfaction","Rating competitor products","Evaluating technical feasibility"], ans: 1, cat: "Product Discovery", exp: "Tony Ulwick's opportunity scoring identifies underserved needs by measuring high importance + low satisfaction gaps." },
+  { q: "A GTM 'positioning statement' follows the structure:", opts: ["For, Who, Is, That, Unlike","Problem, Solution, Value, Market, Competition","User, Goal, Feature, Benefit, Metric","Target, Need, Product, Category, Benefit, Alternative"], ans: 3, cat: "Go-to-Market", exp: "Classic positioning: 'For [target] who [need], [product] is a [category] that [key benefit], unlike [alternative].'" },
+  { q: "Which stage of the product lifecycle is characterized by maximum revenue and intense competition?", opts: ["Introduction","Growth","Maturity","Decline"], ans: 2, cat: "Product Lifecycle", exp: "The Maturity stage sees peak revenue, market saturation, and intense competition. Focus shifts to retention and differentiation." },
+  { q: "What is 'product-market fit'?", opts: ["When the product fits in the market budget","When the product satisfies strong market demand","When development matches market timeline","When pricing aligns with market rates"], ans: 1, cat: "PM 2.4", exp: "PMF is the degree to which a product satisfies a strong market demand. Marc Andreessen coined the term to describe this critical milestone." },
+  { q: "OKR stands for:", opts: ["Output Key Results","Objectives and Key Results","Operational Key Requirements","Outcome-focused Key Reports"], ans: 1, cat: "PM Frameworks", exp: "OKRs (Objectives and Key Results) align teams around ambitious goals with measurable outcomes, popularized by Google and Intel." },
+  { q: "In PM 2.4, which type of roadmap is organized by 'problems to solve' rather than features?", opts: ["Feature roadmap","Timeline roadmap","Outcome-based roadmap","Release roadmap"], ans: 2, cat: "Roadmapping", exp: "Outcome-based roadmaps focus on measurable goals and problems to solve, keeping teams focused on value over output." },
+  { q: "The AARRR framework was created for:", opts: ["Enterprise software teams","Startup metrics and growth tracking","Hardware product development","Traditional waterfall projects"], ans: 1, cat: "PM Metrics", exp: "Dave McClure created AARRR (Pirate Metrics) as a framework for measuring startup growth across the customer journey." },
+  { q: "What does 'MVP' stand for in product management?", opts: ["Most Valuable Product","Minimum Viable Product","Maximum Value Proposition","Minimum Verified Performance"], ans: 1, cat: "Product Discovery", exp: "Minimum Viable Product (MVP) is the simplest version of a product that delivers core value and enables learning from real users." },
+  { q: "In sustainable product design, 'ethical product design' considers:", opts: ["Only profitability metrics","Economic, social, and environmental impact of product decisions","Exclusively technical performance","Legal compliance only"], ans: 1, cat: "PM 2.4", exp: "Ethical product design in PM 2.4 integrates the broader societal, environmental, and human impact alongside business goals." },
+  { q: "User interviews are primarily used to gather:", opts: ["Quantitative data at scale","Qualitative insights about behaviors and motivations","A/B test results","Performance benchmarks"], ans: 1, cat: "Product Discovery", exp: "User interviews provide rich qualitative context that quantitative data cannot reveal—the 'why' behind user behaviors." },
+  { q: "'Leading metrics' in product management are:", opts: ["Metrics from the previous year","Predictive behavioral signals that correlate with future outcomes","Revenue and profit figures","Metrics presented to leadership"], ans: 1, cat: "PM Metrics", exp: "Leading metrics are early indicators that predict future outcomes. E.g., 'activation rate' predicts future retention." },
+  { q: "What is a 'freemium' pricing strategy?", opts: ["Free product with no premium option","Basic product free with paid premium features","A discount pricing model","A subscription-only model"], ans: 1, cat: "Go-to-Market", exp: "Freemium offers a free tier to acquire users and a paid premium tier for advanced features, used by Spotify, Dropbox, etc." },
+  { q: "In Design Thinking, 'HMW' stands for:", opts: ["How Much Will","How Might We","How Markets Work","Human Model Wireframe"], ans: 1, cat: "Design Thinking", exp: "HMW (How Might We) questions reframe problems as opportunities and inspire creative ideation in the Define stage." },
+  { q: "Product 'discovery' vs 'delivery' — which statement is accurate?", opts: ["They are the same process","Discovery validates what to build; delivery executes the build","Delivery comes before discovery","Discovery is only done once at project start"], ans: 1, cat: "PM 2.4", exp: "Discovery (what to build and why) and Delivery (building it well) are parallel, continuous tracks in modern PM." },
+  { q: "A 'theme-based roadmap' is best suited for:", opts: ["Technical teams who want granular feature lists","Non-technical stakeholders needing strategic overview","Solo developers","Academic projects"], ans: 1, cat: "Roadmapping", exp: "Theme-based roadmaps group work under strategic themes (e.g., 'Improve Onboarding') making them accessible to business stakeholders." },
+  { q: "Which metric measures how often users return to a product?", opts: ["Acquisition rate","Activation rate","Retention rate","Referral rate"], ans: 2, cat: "PM Metrics", exp: "Retention rate measures the percentage of users who return to use the product over a given time period." },
+  { q: "'Jobs-to-be-Done' theory was popularized by:", opts: ["Jeff Bezos","Clayton Christensen","Eric Ries","Steve Blank"], ans: 1, cat: "Product Discovery", exp: "Clayton Christensen popularized JTBD theory, arguing customers 'hire' products to get jobs done in their lives." }
+];
+
+const AGILE_QUESTIONS = [
+  { q: "The Agile Manifesto was published in:", opts: ["1995","1999","2001","2005"], ans: 2, cat: "Agile Manifesto", exp: "Seventeen software practitioners published the Agile Manifesto in February 2001 at a ski resort in Snowbird, Utah." },
+  { q: "Which of the four Agile Manifesto values pairs 'Individuals & Interactions' against:", opts: ["Comprehensive Documentation","Processes & Tools","Following a Plan","Contract Negotiation"], ans: 1, cat: "Agile Manifesto", exp: "The Manifesto values 'Individuals and Interactions OVER Processes and Tools' — people and communication first." },
+  { q: "How many principles are in the Agile Manifesto?", opts: ["4","8","12","16"], ans: 2, cat: "Agile Manifesto", exp: "The Agile Manifesto has 12 principles that guide how Agile teams should operate in practice." },
+  { q: "In Agile PM, a 'sprint' is:", opts: ["A bug in the software","A fixed time-box (usually 1–4 weeks) for delivering work","A type of retrospective","A stakeholder meeting"], ans: 1, cat: "Agile Concepts", exp: "A sprint is a fixed-length iteration (commonly 2 weeks) where teams plan, build, and review a potentially shippable increment." },
+  { q: "What does the Agile principle 'Welcome changing requirements' imply?", opts: ["Requirements should never be documented","Changing requirements late is acceptable as it provides competitive advantage","Teams should restart projects when requirements change","Changes should be avoided at all costs"], ans: 1, cat: "Agile Principles", exp: "Agile teams embrace change even late in development, recognizing it can provide competitive advantage for the customer." },
+  { q: "A 'Product Backlog' in Agile is:", opts: ["A list of bugs to fix","A prioritized list of everything the product might ever need","A completed feature list","A sprint report"], ans: 1, cat: "Agile Concepts", exp: "The Product Backlog is an ordered list of everything that might be needed in the product, owned and prioritized by the Product Owner." },
+  { q: "The Agile principle about the 'primary measure of progress' states it is:", opts: ["Completed sprints","Documentation completeness","Working software","Stakeholder satisfaction"], ans: 2, cat: "Agile Principles", exp: "Principle 7 of the Agile Manifesto: 'Working software is the primary measure of progress.'" },
+  { q: "'User Stories' in Agile follow the format:", opts: ["Given-When-Then","Feature-Benefit-Metric","As a [user], I want [goal] so that [benefit]","Problem-Solution-Value"], ans: 2, cat: "Agile Concepts", exp: "User Stories are written from the user's perspective: 'As a [type of user], I want [some goal] so that [some reason].'" },
+  { q: "Which Agile benefit refers to reducing the blast radius of mistakes?", opts: ["Faster time to market","Reduced risk","Higher quality","Team morale"], ans: 1, cat: "Agile Benefits", exp: "Small batch delivery in Agile limits risk because if something goes wrong, only a small increment is affected, not an entire year's work." },
+  { q: "In Scrum, the 'Definition of Done' is:", opts: ["A legal document","Shared agreement on what 'complete' means for any piece of work","The sprint planning agenda","A performance review criteria"], ans: 1, cat: "Agile Concepts", exp: "DoD is a shared understanding within the team of what it means for work to be complete, ensuring consistent quality standards." },
+  { q: "Agile principle 8 states that Agile processes promote:", opts: ["Rapid 24/7 development","Sustainable development at a constant pace","Maximum feature output","Unlimited overtime"], ans: 1, cat: "Agile Principles", exp: "Principle 8 emphasizes sustainability: 'Agile processes promote sustainable development. Sponsors, developers, and users should maintain a constant pace indefinitely.'" },
+  { q: "The 'Build-Measure-Learn' loop is central to:", opts: ["Waterfall methodology","Lean Startup / Agile PM","Traditional project management","Six Sigma"], ans: 1, cat: "Agile Concepts", exp: "The Build-Measure-Learn loop, from Eric Ries's Lean Startup, is the core feedback mechanism in Agile product development." },
+  { q: "Agile principle 10 states: 'Simplicity — the art of maximizing...'", opts: ["Features delivered","Users acquired","The amount of work not done — is essential","Code quality"], ans: 2, cat: "Agile Principles", exp: "Principle 10: 'Simplicity — the art of maximizing the amount of work NOT done — is essential.' Less is more in Agile." },
+  { q: "Which Agile benefit directly improves customer satisfaction?", opts: ["Reduced documentation","Frequent delivery and feedback loops keeping product aligned to real needs","Faster hiring","Larger team sizes"], ans: 1, cat: "Agile Benefits", exp: "Agile's continuous delivery and feedback cycles ensure the product evolves with actual user needs, improving satisfaction." },
+  { q: "Self-organizing teams are referenced in Agile Principle:", opts: ["3","7","11","12"], ans: 2, cat: "Agile Principles", exp: "Principle 11: 'The best architectures, requirements, and designs emerge from self-organizing teams.'" },
+  { q: "Retrospectives in Agile serve the purpose of:", opts: ["Planning the next sprint's features","Team reflection on effectiveness and adjusting behavior","Reviewing production bugs","Stakeholder demos"], ans: 1, cat: "Agile Concepts", exp: "Principle 12: At regular intervals, the team reflects on how to become more effective. Retrospectives operationalize this principle." },
+  { q: "Kanban, as an Agile framework, primarily visualizes:", opts: ["User personas","Workflow and work-in-progress limits","Database schemas","Team org charts"], ans: 1, cat: "Agile Concepts", exp: "Kanban uses visual boards with columns and WIP limits to make workflow visible, identify bottlenecks, and improve flow." },
+  { q: "The Agile Manifesto was authored by how many practitioners?", opts: ["7","12","17","25"], ans: 2, cat: "Agile Manifesto", exp: "17 software practitioners signed the Agile Manifesto in February 2001, including Kent Beck, Martin Fowler, and Ken Schwaber." },
+  { q: "In Agile, 'velocity' is used for:", opts: ["Measuring code performance","Team capacity planning based on historical sprint output","Evaluating individual productivity","Calculating project ROI"], ans: 1, cat: "Agile Concepts", exp: "Velocity measures how much work (in story points) a team completes per sprint, used to forecast future capacity." },
+  { q: "Agile principle 6 favors which communication method?", opts: ["Written documentation","Email threads","Face-to-face conversation","Asynchronous tools"], ans: 2, cat: "Agile Principles", exp: "Principle 6: 'The most efficient and effective method of conveying information to and within a development team is face-to-face conversation.'" },
+  { q: "The Agile Manifesto values 'Customer Collaboration' over:", opts: ["Working Software","Contract Negotiation","Individuals and Interactions","Following a Plan"], ans: 1, cat: "Agile Manifesto", exp: "Third Agile value: 'Customer collaboration OVER contract negotiation' — trust and partnership beats adversarial contracting." },
+  { q: "Which benefit of Agile PM relates to team empowerment and autonomy?", opts: ["Faster time to market","Reduced risk","Higher quality","Team morale"], ans: 3, cat: "Agile Benefits", exp: "Empowered self-organizing teams with clear goals and autonomy show higher morale, creativity, and long-term performance." },
+  { q: "'Technical excellence and good design' in Agile refers to Principle:", opts: ["5","9","12","3"], ans: 1, cat: "Agile Principles", exp: "Principle 9: 'Continuous attention to technical excellence and good design enhances agility.' Technical debt destroys speed." },
+  { q: "Agile PM enables faster pivots because:", opts: ["Teams are larger","Work is done in small batches with frequent review checkpoints","There is no planning","All decisions are deferred"], ans: 1, cat: "Agile Benefits", exp: "Short sprints mean feedback arrives quickly. If direction needs to change, the cost of pivoting is small — only a sprint's worth of work." },
+  { q: "Daily stand-up meetings in Scrum are meant to last:", opts: ["60 minutes","30 minutes","15 minutes","As long as needed"], ans: 2, cat: "Agile Concepts", exp: "The daily stand-up (daily scrum) is time-boxed to 15 minutes to keep it focused on: what did I do, what will I do, any blockers?" }
+];
+
+// Shuffle function
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============================
+// STATE
+// ============================
+let quizState = {
+  questions: [],
+  current: 0,
+  answers: [],
+  correct: 0,
+  wrong: 0,
+  timer: null,
+  timeLeft: 30,
+  type: 'mixed',
+  startTime: 0
+};
+let currentResults = [];
+
+// ============================
+// PAGE NAVIGATION
+// ============================
+function showPage(page) {
+  if ((currentUser || demoUser) && page === 'auth') page = 'dash';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const map = { hero: 'heroPage', auth: 'authPage', dash: 'dashPage', quiz: 'quizPage' };
+  const el = document.getElementById(map[page] || page + 'Page');
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function scrollToSection(id) {
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+}
+
+function goContact() {
+  if (currentUser || demoUser) {
+    showPage('dash');
+    switchPanel('contact');
+  } else {
+    scrollToSection('contactSection');
+  }
+}
+
+// ============================
+// AUTH TABS
+// ============================
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+  document.getElementById('loginTab').classList.toggle('active', isLogin);
+  document.getElementById('registerTab').classList.toggle('active', !isLogin);
+  document.getElementById('authMsg').innerHTML = '';
+}
+
+// ============================
+// DEMO AUTH (login / register)
+// ============================
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  if (!email || !pass) { showAuthMsg('Please fill in email and password.', 'error'); return; }
+  fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: pass })
+  }).then(async (r) => {
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.ok) throw new Error(data.error || 'Login failed');
+    currentUser = { displayName: data.user.name, email: data.user.email, uid: 'srv-' + Date.now() };
+    updateUIForAuth(currentUser);
+    showPage('dash');
+    showToast('Welcome back! 👋', 'success');
+    document.getElementById('authMsg').innerHTML = '';
+  }).catch(e => {
+    showAuthMsg(e.message || 'Login failed', 'error');
+  });
+}
+
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPassword').value;
+  if (!name || !email || !pass) { showAuthMsg('Please fill in all fields.', 'error'); return; }
+  if (pass.length < 6) { showAuthMsg('Password must be at least 6 characters.', 'error'); return; }
+  fetch('/api/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, password: pass })
+  }).then(async (r) => {
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.ok) throw new Error(data.error || 'Registration failed');
+    currentUser = { displayName: data.user.name, email: data.user.email, uid: 'srv-' + Date.now() };
+    updateUIForAuth(currentUser);
+    showPage('dash');
+    showToast('Account created! Welcome 🎉', 'success');
+    document.getElementById('authMsg').innerHTML = '';
+  }).catch(e => {
+    showAuthMsg(e.message || 'Registration failed', 'error');
+  });
+}
+
+function signOut() {
+  fetch('/api/logout').finally(() => {
+    demoUser = null;
+    currentUser = null;
+    demoHistory = [];
+    updateUIForGuest();
+    showPage('hero');
+    showToast('Signed out');
+  });
+}
+
+function showAuthMsg(msg, type) {
+  document.getElementById('authMsg').innerHTML = `<div class="auth-${type === 'error' ? 'error' : 'success'}">${msg}</div>`;
+}
+
+function updateUIForAuth(user) {
+  const name = user.displayName || user.email?.split('@')[0] || 'User';
+  document.getElementById('userAvatar').textContent = name[0].toUpperCase();
+  document.getElementById('dashUserName').textContent = name;
+  document.getElementById('userMenu').classList.remove('hidden');
+  document.getElementById('navLogin').classList.add('hidden');
+  document.getElementById('navRegister').classList.add('hidden');
+  const profileName = document.getElementById('profileName');
+  const profileEmail = document.getElementById('profileEmail');
+  if (profileName && profileEmail) {
+    profileName.textContent = name;
+    profileEmail.textContent = user.email || '-';
+  }
+  const trendingSection = document.getElementById('trendingTopicsSection');
+  if (trendingSection) trendingSection.classList.add('hidden');
+  const authPage = document.getElementById('authPage');
+  if (authPage) authPage.classList.add('hidden');
+  loadDashStats();
+  loadRecentActivity();
+}
+
+function updateUIForGuest() {
+  document.getElementById('userMenu').classList.add('hidden');
+  document.getElementById('navLogin').classList.remove('hidden');
+  document.getElementById('navRegister').classList.remove('hidden');
+   const profileName = document.getElementById('profileName');
+   const profileEmail = document.getElementById('profileEmail');
+   if (profileName && profileEmail) {
+     profileName.textContent = '-';
+     profileEmail.textContent = '-';
+   }
+   const profileTotal = document.getElementById('profileTotal');
+   const profileBest = document.getElementById('profileBest');
+   const profileAvg = document.getElementById('profileAvg');
+   if (profileTotal && profileBest && profileAvg) {
+     profileTotal.textContent = '0';
+     profileBest.textContent = '—';
+     profileAvg.textContent = '—';
+   }
+   const trendingSection = document.getElementById('trendingTopicsSection');
+   if (trendingSection) trendingSection.classList.remove('hidden');
+   const authPage = document.getElementById('authPage');
+   if (authPage) authPage.classList.remove('hidden');
+}
+
+// ============================
+// DASHBOARD
+// ============================
+function switchPanel(panel) {
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  const p = document.getElementById('panel-' + panel);
+  if (p) p.classList.add('active');
+  const nav = document.getElementById('sNav-' + panel);
+  if (nav) nav.classList.add('active');
+  if (panel === 'history') loadHistory();
+  if (panel === 'analytics') loadAnalytics();
+  if (panel === 'profile') loadAnalytics(true);
+  if (panel === 'dashboard') { loadDashStats(); loadRecentActivity(); }
+}
+
+let charts = {};
+
+async function loadAnalytics(isProfile = false) {
+  try {
+    const history = await getHistory();
+    if (!history || !history.length) return;
+
+    // 1. Correct vs Incorrect
+    const totalCorrect = history.reduce((sum, h) => sum + h.correct, 0);
+    const totalWrong = history.reduce((sum, h) => sum + h.wrong, 0);
+    const totalAccuracy = Math.round((totalCorrect / (totalCorrect + totalWrong)) * 100) || 0;
+
+    if (!isProfile) {
+      document.getElementById('analyticsAccuracy').textContent = totalAccuracy + '%';
+      renderPieChart('correctIncorrectChart', ['Correct', 'Incorrect'], [totalCorrect, totalWrong], [getComputedStyle(document.documentElement).getPropertyValue('--success'), getComputedStyle(document.documentElement).getPropertyValue('--error')]);
+    } else {
+      renderPieChart('profilePieChart', ['Correct', 'Incorrect'], [totalCorrect, totalWrong], [getComputedStyle(document.documentElement).getPropertyValue('--success'), getComputedStyle(document.documentElement).getPropertyValue('--error')]);
+    }
+
+    if (isProfile) return;
+
+    // 2. Topic Performance
+    const topics = {};
+    history.forEach(h => {
+      if (!topics[h.type]) topics[h.type] = { correct: 0, total: 0 };
+      topics[h.type].correct += h.correct;
+      topics[h.type].total += h.total;
+    });
+
+    const topicLabels = Object.keys(topics);
+    const topicScores = topicLabels.map(label => Math.round((topics[label].correct / topics[label].total) * 100));
+    renderBarChart('topicBarChart', topicLabels, topicScores);
+
+    // 3. Weak Topics
+    const weakTopics = topicLabels
+      .map(label => ({ name: label, score: Math.round((topics[label].correct / topics[label].total) * 100) }))
+      .filter(t => t.score < 70)
+      .sort((a, b) => a.score - b.score);
+
+    const weakContainer = document.getElementById('weakTopicsContainer');
+    if (weakTopics.length > 0) {
+      weakContainer.innerHTML = '<ul class="weak-topics-list">' + weakTopics.map(t => `
+        <li class="weak-topic-item">
+          <span class="weak-topic-name">${t.name}</span>
+          <span class="weak-topic-score">${t.score}% Accuracy</span>
+        </li>
+      `).join('') + '</ul>';
+    } else {
+      weakContainer.innerHTML = '<div class="empty-state"><p>Excellent work! All topics are above 70% accuracy.</p></div>';
+    }
+
+  } catch (e) { console.error('Analytics Error:', e); }
+}
+
+function renderPieChart(canvasId, labels, data, colors) {
+  if (charts[canvasId]) charts[canvasId].destroy();
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  charts[canvasId] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: colors,
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#a09d98', font: { family: 'DM Sans' } } }
+      },
+      cutout: '70%'
+    }
+  });
+}
+
+function renderBarChart(canvasId, labels, data) {
+  if (charts[canvasId]) charts[canvasId].destroy();
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  charts[canvasId] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Accuracy %',
+        data: data,
+        backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--accent'),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { 
+          beginAtZero: true, 
+          max: 100,
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#a09d98' }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#a09d98' }
+        }
+      }
+    }
+  });
+}
+
+async function loadDashStats() {
+  try {
+    const history = await getHistory();
+    const total = history.length;
+    document.getElementById('statTotal').textContent = total;
+    let bestDisplay = '—';
+    let avgDisplay = '—';
+    if (total > 0) {
+      const scores = history.map(h => h.pct);
+      const best = Math.max(...scores);
+      const avg = Math.round(scores.reduce((a,b) => a+b, 0) / scores.length);
+      document.getElementById('statBest').textContent = best + '%';
+      document.getElementById('statAvg').textContent = avg + '%';
+      bestDisplay = best + '%';
+      avgDisplay = avg + '%';
+    } else {
+      document.getElementById('statBest').textContent = '—';
+      document.getElementById('statAvg').textContent = '—';
+    }
+    const profileTotal = document.getElementById('profileTotal');
+    const profileBest = document.getElementById('profileBest');
+    const profileAvg = document.getElementById('profileAvg');
+    if (profileTotal && profileBest && profileAvg) {
+      profileTotal.textContent = total;
+      profileBest.textContent = bestDisplay;
+      profileAvg.textContent = avgDisplay;
+    }
+    document.getElementById('statStreak').textContent = calcStreak(history);
+  } catch(e) {}
+}
+
+function calcStreak(history) {
+  if (!history.length) return 0;
+  const today = new Date().toDateString();
+  const dates = [...new Set(history.map(h => new Date(h.date).toDateString()))];
+  let streak = 0;
+  let d = new Date();
+  for (let i = 0; i < 365; i++) {
+    if (dates.includes(d.toDateString())) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+async function loadRecentActivity() {
+  const el = document.getElementById('recentActivity');
+  const history = await getHistory();
+  if (!history.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><h3>No quizzes yet</h3><p>Take your first quiz to see activity here</p></div>';
+    return;
+  }
+  const recent = history.slice(0, 5);
+  el.innerHTML = `<table class="history-table"><thead><tr><th>Date</th><th>Module</th><th>Score</th><th>Correct</th></tr></thead><tbody>` +
+    recent.map(h => {
+      const pct = h.pct;
+      const cls = pct >= 80 ? 'high' : pct >= 50 ? 'mid' : 'low';
+      return `<tr><td>${new Date(h.date).toLocaleDateString()}</td><td>${h.type}</td><td><span class="score-badge ${cls}">${pct}%</span></td><td>${h.correct}/${h.total}</td></tr>`;
+    }).join('') + `</tbody></table>`;
+}
+
+async function loadHistory() {
+  const el = document.getElementById('historyContent');
+  const history = await getHistory();
+  if (!history.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><h3>No quiz history yet</h3><p>Complete a quiz to see your history here</p></div>';
+    return;
+  }
+  el.innerHTML = `<table class="history-table"><thead><tr><th>#</th><th>Date & Time</th><th>Module</th><th>Score</th><th>Correct</th><th>Wrong</th></tr></thead><tbody>` +
+    history.map((h, i) => {
+      const pct = h.pct;
+      const cls = pct >= 80 ? 'high' : pct >= 50 ? 'mid' : 'low';
+      return `<tr><td style="color:var(--text2)">${history.length - i}</td><td>${new Date(h.date).toLocaleString()}</td><td>${h.type}</td><td><span class="score-badge ${cls}">${pct}%</span></td><td style="color:var(--success)">${h.correct}</td><td style="color:var(--error)">${h.wrong}</td></tr>`;
+    }).join('') + `</tbody></table>`;
+}
+
+function getHistory() {
+  if (currentUser) {
+    return fetch('/api/history').then(r => r.json()).then(d => d.ok ? d.history : []).catch(() => []);
+  }
+  return Promise.resolve(demoHistory);
+}
+
+function saveResult(result) {
+  if (currentUser) {
+    const module = quizState.type || 'mixed';
+    fetch('/api/history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        module,
+        correct: result.correct,
+        wrong: result.wrong,
+        total: result.total,
+        pct: result.pct
+      })
+    }).catch(() => {});
+  } else {
+    demoHistory.unshift(result);
+  }
+}
+
+// ============================
+// QUIZ ENGINE
+// ============================
+function startQuizFlow() {
+  showPage('dash');
+  switchPanel('quiz-select');
+}
+
+function beginQuiz(type) {
+  quizState.type = type;
+  const limit = type === 'full' ? 100 : (type === 'pm24' || type === 'agile' ? 25 : 30);
+  fetch(`/api/mcq?module=${type === 'full' ? 'mixed' : type}&limit=${limit}`)
+    .then(r => r.json())
+    .then(d => {
+      const qs = (d.ok && d.questions) ? d.questions : [];
+      quizState.questions = qs;
+      quizState.current = 0;
+      quizState.answers = [];
+      quizState.correct = 0;
+      quizState.wrong = 0;
+      quizState.startTime = Date.now();
+      currentResults = [];
+      switchPanel('quiz');
+      renderQuestion();
+    })
+    .catch(() => {
+      showToast('Unable to load quiz questions', 'error');
+    });
+}
+
+function renderQuestion() {
+  const q = quizState.questions[quizState.current];
+  const total = quizState.questions.length;
+  const idx = quizState.current;
+  
+  document.getElementById('qCounter').textContent = `Question ${idx + 1} of ${total}`;
+  document.getElementById('qProgress').style.width = `${((idx) / total) * 100}%`;
+  document.getElementById('qCategory').textContent = q.cat;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('qExplanation').classList.add('hidden');
+  
+  // Nav buttons reset
+  document.getElementById('qPrevBtn').style.display = idx > 0 ? 'block' : 'none';
+  document.getElementById('qNextBtn').style.display = 'none';
+  document.getElementById('qShowAnsBtn').style.display = 'none';
+  
+  document.getElementById('qScore').textContent = `✅ ${quizState.correct} | ❌ ${quizState.wrong}`;
+  
+  const letters = ['A', 'B', 'C', 'D'];
+  document.getElementById('qOptions').innerHTML = q.opts.map((opt, i) =>
+    `<div class="quiz-option" id="opt-${i}" onclick="handleOptionTap(${i})">
+      <div class="option-letter">${letters[i]}</div>
+      <span>${opt}</span>
+      <span class="option-feedback" id="fb-${i}"></span>
+    </div>`
+  ).join('');
+  
+  startTimer();
+}
+
+let timerInterval;
+let autoNextTimeout;
+function startTimer() {
+  clearInterval(timerInterval);
+  clearTimeout(autoNextTimeout);
+  quizState.timeLeft = 60;
+  updateTimerDisplay();
+  updateElapsedDisplay();
+  timerInterval = setInterval(() => {
+    quizState.timeLeft--;
+    updateTimerDisplay();
+    updateElapsedDisplay();
+    if (quizState.timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timeUp();
+    }
+  }, 1000);
+}
+
+function updateElapsedDisplay() {
+  const el = document.getElementById('qElapsed');
+  if (!el || !quizState.startTime) return;
+  const sec = Math.floor((Date.now() - quizState.startTime) / 1000);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  el.textContent = 'Time: ' + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('qTimer');
+  el.textContent = quizState.timeLeft + 's';
+  el.classList.toggle('warning', quizState.timeLeft <= 10);
+}
+
+function timeUp() {
+  if (document.querySelector('.quiz-option.answered')) return;
+  const q = quizState.questions[quizState.current];
+  document.querySelectorAll('.quiz-option').forEach(o => o.classList.add('answered'));
+  
+  quizState.wrong++;
+  currentResults.push({ q: q.q, selected: -1, correct: q.ans, opts: q.opts, isCorrect: false });
+  document.getElementById('qScore').textContent = `✅ ${quizState.correct} | ❌ ${quizState.wrong}`;
+  
+  document.getElementById('qNextBtn').style.display = 'block';
+  document.getElementById('qShowAnsBtn').style.display = 'block';
+}
+
+function handleOptionTap(idx) {
+  if (document.querySelector('.quiz-option.answered')) return;
+  confirmSelection(idx);
+}
+
+function confirmSelection(idx) {
+  if (document.querySelector('.quiz-option.answered')) return;
+  clearInterval(timerInterval);
+  const q = quizState.questions[quizState.current];
+  const isCorrect = idx === q.ans;
+  
+  document.querySelectorAll('.quiz-option').forEach(o => o.classList.add('answered'));
+  document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('pending'));
+  
+  const selEl = document.getElementById('opt-' + idx);
+  const corrEl = document.getElementById('opt-' + q.ans);
+  
+  if (isCorrect) {
+    selEl.classList.add('correct');
+    document.getElementById('fb-' + idx).textContent = '✅';
+    quizState.correct++;
+    showExplanation(q, idx);
+  } else {
+    selEl.classList.add('wrong');
+    document.getElementById('fb-' + idx).textContent = '❌';
+    quizState.wrong++;
+    document.getElementById('qShowAnsBtn').style.display = 'block';
+  }
+  
+  currentResults.push({ q: q.q, selected: idx, correct: q.ans, opts: q.opts, isCorrect });
+  document.getElementById('qScore').textContent = `✅ ${quizState.correct} | ❌ ${quizState.wrong}`;
+  document.getElementById('qNextBtn').style.display = 'block';
+}
+
+function showAnswer() {
+  const q = quizState.questions[quizState.current];
+  const corrEl = document.getElementById('opt-' + q.ans);
+  if (corrEl) {
+    corrEl.classList.add('missed');
+    const fb = document.getElementById('fb-' + q.ans);
+    // If user didn't pick anything (time out), show a different icon
+    if (!fb.textContent) fb.textContent = '✅'; 
+  }
+  showExplanation(q, -1);
+  document.getElementById('qShowAnsBtn').style.display = 'none';
+}
+
+function showExplanation(q, selected) {
+  const el = document.getElementById('qExplanation');
+  el.innerHTML = `<strong>Explanation:</strong> ${q.exp}`;
+  el.classList.remove('hidden');
+}
+
+function nextQuestion() {
+  clearTimeout(autoNextTimeout);
+  quizState.current++;
+  if (quizState.current >= quizState.questions.length) {
+    showScore();
+  } else {
+    renderQuestion();
+  }
+}
+
+function prevQuestion() {
+  if (quizState.current > 0) {
+    quizState.current--;
+    renderQuestion();
+  }
+}
+
+function showScore() {
+  clearInterval(timerInterval);
+  const total = quizState.questions.length;
+  const correct = quizState.correct;
+  const wrong = quizState.wrong;
+  const pct = Math.round((correct / total) * 100);
+  
+  // Grade
+  let grade, msg;
+  if (pct >= 90) { grade = '🏆 Excellent!'; msg = 'Outstanding performance! You have mastered this material.'; }
+  else if (pct >= 75) { grade = '🌟 Great Job!'; msg = 'Well done! You have a strong grasp of the content.'; }
+  else if (pct >= 60) { grade = '👍 Good Work'; msg = 'Solid performance. Review the missed questions to improve further.'; }
+  else if (pct >= 40) { grade = '📚 Keep Studying'; msg = 'You\'re learning! Revisit the content modules and try again.'; }
+  else { grade = '💪 Keep Going'; msg = 'Don\'t give up! Study the material and retake the quiz.'; }
+  
+  document.getElementById('scorePct').textContent = pct + '%';
+  document.getElementById('scoreGrade').textContent = grade;
+  document.getElementById('scoreMessage').textContent = msg;
+  document.getElementById('scoreCorrect').textContent = correct;
+  document.getElementById('scoreWrong').textContent = wrong;
+  document.getElementById('scoreTotal').textContent = total;
+  
+  // Animate circle
+  const deg = (pct / 100) * 360;
+  document.getElementById('scoreCircle').style.background = 
+    `conic-gradient(var(--accent) ${deg}deg, var(--border) ${deg}deg)`;
+  
+  const typeLabel = quizState.type === 'pm24' ? 'PM 2.4' : quizState.type === 'agile' ? 'Agile PM' : 'Mixed';
+  
+  const result = { date: new Date().toISOString(), type: typeLabel, correct, wrong, total, pct };
+  saveResult(result);
+  
+  switchPanel('score');
+  renderReview();
+}
+
+function renderReview() {
+  const html = currentResults.map((r, i) =>
+    `<div class="review-item ${r.isCorrect ? 'correct' : 'wrong'}">
+      <div class="review-q"><strong>Q${i+1}:</strong> ${r.q}</div>
+      <div class="review-ans ${r.isCorrect ? 'correct' : 'wrong'}">
+        Your answer: ${r.selected >= 0 ? r.opts[r.selected] : 'Time ran out'} ${r.isCorrect ? '✅' : '❌'}
+      </div>
+      ${!r.isCorrect ? `<div class="review-correct">✅ Correct answer: ${r.opts[r.correct]}</div>` : ''}
+    </div>`
+  ).join('');
+  document.getElementById('reviewContent').innerHTML = html;
+}
+
+// ============================
+// UTILS
+// ============================
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+async function loadTrendingTopics() {
+  const listEl = document.getElementById('trendingList');
+  const loaderEl = document.getElementById('trendingLoader');
+  const errorEl = document.getElementById('trendingError');
+  if (!listEl || !loaderEl) return;
+
+  const renderTopics = (topics) => {
+    listEl.innerHTML = topics.map((t, idx) =>
+      `<li>
+        <span class="trend-rank">#${idx + 1}</span>
+        <span class="trend-title"><a href="${t.url || '#'}" target="_blank" rel="noopener">${t.title || t}</a></span>
+        ${t.summary ? `<div class="trend-summary">${t.summary}</div>` : ''}
+      </li>`
+    ).join('');
+    listEl.classList.remove('hidden');
+  };
+
+  loaderEl.classList.remove('hidden');
+  listEl.classList.add('hidden');
+  if (errorEl) errorEl.classList.add('hidden');
+
+  try {
+    const resp = await fetch('/api/trending');
+    const data = await resp.json();
+    if (!resp.ok || !data.ok || !data.topics?.length) throw new Error('No topics');
+    renderTopics(data.topics);
+  } catch (e) {
+    try {
+      const resp = await fetch('https://trends.google.com/trends/api/dailytrends?hl=en-US&tz=0&geo=US&ns=15');
+      if (!resp.ok) throw new Error('Network error');
+      const text = await resp.text();
+      const jsonText = text.replace(/^\)]}',?\n?/, '');
+      const data = JSON.parse(jsonText);
+      const rawTopics = (data.default && data.default.trendingSearchesDays && data.default.trendingSearchesDays[0]
+        && data.default.trendingSearchesDays[0].trendingSearches) || [];
+      const topics = rawTopics
+        .map(item => item.title && item.title.query)
+        .filter(Boolean)
+        .slice(0, 5);
+      if (!topics.length) throw new Error('No topics');
+      renderTopics(topics);
+    } catch (err) {
+      const sampleTopics = [
+        { title: 'Agile product roadmap' },
+        { title: 'Product discovery techniques' },
+        { title: 'Customer-centric design' },
+        { title: 'Go-to-market strategy' },
+        { title: 'North Star metrics' },
+      ];
+      renderTopics(sampleTopics);
+    }
+    if (errorEl) errorEl.classList.remove('hidden');
+  } finally {
+    loaderEl.classList.add('hidden');
+  }
+}
+
+// On load
+document.addEventListener('DOMContentLoaded', () => {
+  updateUIForGuest();
+  loadTrendingTopics();
+});
+</script>
+</body>
+</html>
